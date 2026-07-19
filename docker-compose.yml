@@ -1,32 +1,69 @@
 services:
-
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
     container_name: hotelease-frontend
     ports:
       - "8080:80"
     depends_on:
-      - backend
-    networks:
-      - hotelease-network
+      - guest-service
+    restart: unless-stopped
 
-  backend:
-    build: ./backend
-    container_name: hotelease-backend
-    ports:
-      - "3000:3000"
+  guest-service:
+    build:
+      context: ./services/guest-service
+    container_name: hotelease-guest-service
     environment:
+      PORT: 3001
       DB_HOST: db
+      DB_PORT: 3306
       DB_USER: hotelease_user
       DB_PASSWORD: hotelease_password
       DB_NAME: hotelease_db
-      PORT: 3000
+    ports:
+      - "3001:3001"
     depends_on:
       db:
         condition: service_healthy
-    networks:
-      - hotelease-network
-    restart: on-failure
+    restart: unless-stopped
+  room-service:
+    build:
+      context: ./services/room-service
+    container_name: hotelease-room-service
+    environment:
+      PORT: 3002
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: hotelease_user
+      DB_PASSWORD: hotelease_password
+      DB_NAME: hotelease_db
+    ports:
+      - "3002:3002"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  booking-service:
+    build:
+      context: ./services/booking-service
+    container_name: hotelease-booking-service
+    environment:
+      PORT: 3003
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: hotelease_user
+      DB_PASSWORD: hotelease_password
+      DB_NAME: hotelease_db
+    ports:
+      - "3003:3003"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      mongo:
+        condition: service_started
+    restart: unless-stopped
 
   db:
     image: mysql:8.0
@@ -36,34 +73,31 @@ services:
       MYSQL_DATABASE: hotelease_db
       MYSQL_USER: hotelease_user
       MYSQL_PASSWORD: hotelease_password
+    ports:
+      - "3306:3306"
     volumes:
       - hotelease-mysql-data:/var/lib/mysql
       - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test:
         [
-          "CMD",
-          "mysqladmin",
-          "ping",
-          "-h",
-          "localhost",
-          "-u",
-          "root",
-          "-prootpassword"
+          "CMD-SHELL",
+          "mysqladmin ping -h localhost -u root -prootpassword"
         ]
-      interval: 5s
+      interval: 10s
       timeout: 5s
       retries: 10
-    networks:
-      - hotelease-network
+      start_period: 20s
+    restart: unless-stopped
 
   redis:
     image: redis:7-alpine
     container_name: hotelease-redis
     ports:
       - "6379:6379"
-    networks:
-      - hotelease-network
+    volumes:
+      - hotelease-redis-data:/data
+    restart: unless-stopped
 
   mongo:
     image: mongo:7
@@ -72,13 +106,9 @@ services:
       - "27018:27017"
     volumes:
       - hotelease-mongo-data:/data/db
-    networks:
-      - hotelease-network
+    restart: unless-stopped
 
 volumes:
   hotelease-mysql-data:
+  hotelease-redis-data:
   hotelease-mongo-data:
-
-networks:
-  hotelease-network:
-    driver: bridge
