@@ -64,6 +64,27 @@ services:
       mongo:
         condition: service_started
     restart: unless-stopped
+  
+  api-gateway:
+    build: ./services/api-gateway
+    container_name: hotelease-api-gateway
+
+    ports:
+      - "8000:8000"
+
+    environment:
+      - GUEST_SERVICE_URL=http://guest-service:3001
+      - ROOM_SERVICE_URL=http://room-service:3002
+      - BOOKING_SERVICE_URL=http://booking-service:3003
+      - JWT_SECRET=your_jwt_secret
+      - PORT=8000
+
+    depends_on:
+      - guest-service
+      - room-service
+      - booking-service
+
+    restart: unless-stopped
 
   db:
     image: mysql:8.0
