@@ -57,8 +57,27 @@ services:
     networks:
       - hotelease-network
 
+  redis:
+    image: redis:7-alpine
+    container_name: hotelease-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - hotelease-network
+
+  mongo:
+    image: mongo:7
+    container_name: hotelease-mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - hotelease-mongo-data:/data/db
+    networks:
+      - hotelease-network
+
 volumes:
   hotelease-mysql-data:
+  hotelease-mongo-data:
 
 networks:
   hotelease-network:
