@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>The Resign | HotelEase</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="header-content">
+            <h1>The Resign</h1>
+
+            <p class="tagline">
+                Comfort, elegance and unforgettable stays.
+            </p>
+
+            <span class="badge">Book with HotelEase</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="hotel-introduction">
+            <h2>Welcome to The Resign</h2>
+
+            <p>
+                Experience a comfortable and relaxing stay at The Resign.
+                Explore our rooms and choose the accommodation that best
+                suits your visit.
+            </p>
+        </section>
+
+        <section class="room-section">
+            <h2>Our Rooms</h2>
+
+            <div class="room-grid" id="roomGrid">
+                <p>Loading available rooms...</p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 The Resign. Powered by HotelEase.</p>
+    </footer>
+
+    <script>
+        async function loadRooms() {
+            const roomGrid = document.getElementById("roomGrid");
+
+            try {
+                const apiUrl =
+                    `http://${window.location.hostname}:3000/api/rooms`;
+
+                const response = await fetch(apiUrl);
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Unable to load rooms. Status: ${response.status}`
+                    );
+                }
+
+                const data = await response.json();
+
+                if (!data.rooms || data.rooms.length === 0) {
+                    roomGrid.innerHTML = `
+                        <p>No rooms are currently available.</p>
+                    `;
+
+                    return;
+                }
+
+                roomGrid.innerHTML = data.rooms.map((room) => `
+                    <article class="room-card">
+                        <div class="room-icon">
+                            ${getRoomIcon(room.room_type)}
+                        </div>
+
+                        <h3>${escapeHtml(room.room_name)}</h3>
+
+                        <p>
+                            ${escapeHtml(
+                                room.description ||
+                                "Comfortable accommodation at The Resign."
+                            )}
+                        </p>
+
+                        <ul class="amenities">
+                            <li>
+                                Room Type:
+                                ${escapeHtml(room.room_type)}
+                            </li>
+
+                            <li>
+                                Capacity:
+                                ${Number(room.capacity)} guest(s)
+                            </li>
+
+                            <li>
+                                Availability:
+                                ${
+                                    Number(room.availability) === 1
+                                        ? "Available"
+                                        : "Unavailable"
+                                }
+                            </li>
+                        </ul>
+
+                        <div class="room-footer">
+                            <span class="price">
+                                RM${Number(
+                                    room.price_per_night
+                                ).toFixed(2)} per night
+                            </span>
+
+                            <button
+                                type="button"
+                                ${
+                                    Number(room.availability) === 1
+                                        ? ""
+                                        : "disabled"
+                                }
+                            >
+                                ${
+                                    Number(room.availability) === 1
+                                        ? "Book Now"
+                                        : "Unavailable"
+                                }
+                            </button>
+                        </div>
+                    </article>
+                `).join("");
+            } catch (error) {
+                console.error("Failed to retrieve rooms:", error);
+
+                roomGrid.innerHTML = `
+                    <p>
+                        Rooms could not be loaded.
+                        Please try again later.
+                    </p>
+                `;
+            }
+        }
+
+        function getRoomIcon(roomType) {
+            const type = String(roomType).toLowerCase();
+
+            if (type.includes("suite")) {
+                return "✨";
+            }
+
+            if (type.includes("deluxe")) {
+                return "🏨";
+            }
+
+            return "🛏";
+        }
+
+        function escapeHtml(value) {
+            const element = document.createElement("div");
+            element.textContent = String(value);
+            return element.innerHTML;
+        }
+
+        loadRooms();
+    </script>
+
+</body>
+</html>

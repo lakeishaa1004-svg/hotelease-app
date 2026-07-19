@@ -1,0 +1,35 @@
+# Node.js
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Environment variables
+.env
+.env.local
+.env.*
+
+# Logs
+*.log
+logs/
+
+# Local databases
+*.sqlite
+*.db
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+.idea/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# Generated database data
+database/data/*
+!database/data/.gitkeep.git-corrupt-backup/

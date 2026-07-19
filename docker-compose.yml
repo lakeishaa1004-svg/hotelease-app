@@ -1,0 +1,65 @@
+services:
+
+  frontend:
+    build: ./frontend
+    container_name: hotelease-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    networks:
+      - hotelease-network
+
+  backend:
+    build: ./backend
+    container_name: hotelease-backend
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_USER: hotelease_user
+      DB_PASSWORD: hotelease_password
+      DB_NAME: hotelease_db
+      PORT: 3000
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - hotelease-network
+    restart: on-failure
+
+  db:
+    image: mysql:8.0
+    container_name: hotelease-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: hotelease_db
+      MYSQL_USER: hotelease_user
+      MYSQL_PASSWORD: hotelease_password
+    volumes:
+      - hotelease-mysql-data:/var/lib/mysql
+      - ./backend/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-prootpassword"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - hotelease-network
+
+volumes:
+  hotelease-mysql-data:
+
+networks:
+  hotelease-network:
+    driver: bridge

@@ -1,0 +1,162 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #f5f3ef;
+    color: #2c2c2c;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.6;
+}
+
+.site-header {
+    background-color: #1f2a38;
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.header-content {
+    margin: 0 auto;
+    max-width: 900px;
+}
+
+.site-header h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+.tagline {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+.badge {
+    background-color: #c6a15b;
+    border-radius: 20px;
+    color: #1f2a38;
+    display: inline-block;
+    font-weight: bold;
+    padding: 8px 18px;
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1100px;
+    padding: 50px 20px;
+}
+
+.hotel-introduction {
+    margin-bottom: 50px;
+    text-align: center;
+}
+
+.hotel-introduction h2,
+.room-section h2 {
+    color: #1f2a38;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.hotel-introduction p {
+    margin: 0 auto;
+    max-width: 750px;
+}
+
+.room-section h2 {
+    text-align: center;
+}
+
+.room-grid {
+    display: grid;
+    gap: 25px;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 30px;
+}
+
+.room-card {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.room-card:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.16);
+    transform: translateY(-8px);
+}
+
+.room-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+}
+
+.room-card h3 {
+    color: #1f2a38;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+}
+
+.room-card p {
+    color: #555555;
+    margin-bottom: 15px;
+}
+
+.amenities {
+    margin-bottom: 20px;
+    padding-left: 20px;
+}
+
+.amenities li {
+    margin-bottom: 5px;
+}
+
+.room-footer {
+    align-items: center;
+    border-top: 1px solid #dddddd;
+    display: flex;
+    gap: 15px;
+    justify-content: space-between;
+    padding-top: 18px;
+}
+
+.price {
+    color: #9a722c;
+    font-weight: bold;
+}
+
+button {
+    background-color: #1f2a38;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    padding: 10px 16px;
+}
+
+button:hover {
+    background-color: #c6a15b;
+    color: #1f2a38;
+}
+
+.site-footer {
+    background-color: #1f2a38;
+    color: white;
+    padding: 22px;
+    text-align: center;
+}
+
+@media (max-width: 850px) {
+    .room-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .site-header h1 {
+        font-size: 2.3rem;
+    }
+}
