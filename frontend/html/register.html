@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>The Resign | Guest Registration</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            align-items: center;
+            background:
+                linear-gradient(
+                    rgba(18, 27, 38, 0.82),
+                    rgba(18, 27, 38, 0.9)
+                ),
+                radial-gradient(
+                    circle at top right,
+                    #8d7248,
+                    transparent 35%
+                ),
+                #17212d;
+            color: #24303d;
+            display: flex;
+            font-family: Arial, Helvetica, sans-serif;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 30px 18px;
+        }
+
+        .registration-card {
+            background-color: rgba(255, 255, 255, 0.98);
+            border: 1px solid rgba(201, 169, 107, 0.35);
+            border-radius: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+            max-width: 460px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .card-header {
+            background:
+                linear-gradient(
+                    135deg,
+                    #1f2a38,
+                    #2d3a4a
+                );
+            color: white;
+            padding: 38px 34px 32px;
+            text-align: center;
+        }
+
+        .hotel-mark {
+            align-items: center;
+            background-color: #c9a96b;
+            border-radius: 50%;
+            color: #1f2a38;
+            display: inline-flex;
+            font-size: 1.6rem;
+            height: 58px;
+            justify-content: center;
+            margin-bottom: 16px;
+            width: 58px;
+        }
+
+        .card-header h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 2rem;
+            font-weight: normal;
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            color: #d8dde3;
+            font-size: 0.95rem;
+        }
+
+        .card-body {
+            padding: 34px;
+        }
+
+        .form-introduction {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .form-introduction h2 {
+            color: #1f2a38;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 1.45rem;
+            margin-bottom: 7px;
+        }
+
+        .form-introduction p {
+            color: #74808d;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            color: #354150;
+            display: block;
+            font-size: 0.84rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .required {
+            color: #b87452;
+        }
+
+        input {
+            background-color: #f8f7f4;
+            border: 1px solid #dce0e4;
+            border-radius: 10px;
+            color: #1f2a38;
+            font-size: 0.95rem;
+            padding: 13px 14px;
+            transition:
+                border-color 0.25s ease,
+                box-shadow 0.25s ease,
+                background-color 0.25s ease;
+            width: 100%;
+        }
+
+        input::placeholder {
+            color: #a3aab2;
+        }
+
+        input:focus {
+            background-color: white;
+            border-color: #c9a96b;
+            box-shadow: 0 0 0 4px rgba(201, 169, 107, 0.16);
+            outline: none;
+        }
+
+        .input-note {
+            color: #8b949e;
+            display: block;
+            font-size: 0.74rem;
+            margin-top: 6px;
+        }
+
+        button {
+            background:
+                linear-gradient(
+                    135deg,
+                    #c9a96b,
+                    #b38c4d
+                );
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.98rem;
+            font-weight: bold;
+            margin-top: 8px;
+            padding: 14px 18px;
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                opacity 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            box-shadow: 0 10px 22px rgba(179, 140, 77, 0.28);
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+            transform: none;
+        }
+
+        #message {
+            border-radius: 10px;
+            display: none;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            margin-top: 18px;
+            padding: 12px 14px;
+            text-align: center;
+        }
+
+        #message.success {
+            background-color: #edf8f1;
+            border: 1px solid #b9dec5;
+            color: #267043;
+        }
+
+        #message.error {
+            background-color: #fff1ef;
+            border: 1px solid #edc2bc;
+            color: #a34438;
+        }
+
+        .card-footer {
+            border-top: 1px solid #ece8df;
+            color: #8a929c;
+            font-size: 0.76rem;
+            padding: 18px 30px 24px;
+            text-align: center;
+        }
+
+        @media (max-width: 520px) {
+            .card-header,
+            .card-body {
+                padding-left: 24px;
+                padding-right: 24px;
+            }
+
+            .card-header h1 {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="registration-card">
+
+        <section class="card-header">
+            <div class="hotel-mark">◆</div>
+
+            <h1>The Resign</h1>
+
+            <p>Guest registration powered by HotelEase</p>
+        </section>
+
+        <section class="card-body">
+
+            <div class="form-introduction">
+                <h2>Create Your Guest Account</h2>
+
+                <p>
+                    Register to prepare for future room bookings
+                    and manage your stay details.
+                </p>
+            </div>
+
+            <form id="registerForm">
+
+                <div class="form-group">
+                    <label for="full_name">
+                        Full Name <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="full_name"
+                        name="full_name"
+                        placeholder="e.g. Mikaela"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">
+                        Email Address <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="e.g. mikalea@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        placeholder="e.g. 012-345 6789"
+                        autocomplete="tel"
+                    >
+
+                    <span class="input-note">
+                        Optional, but useful for booking confirmation.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        Password <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter at least 8 characters"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+
+                    <span class="input-note">
+                        Use at least 8 characters for better security.
+                    </span>
+                </div>
+
+                <button type="submit" id="submitButton">
+                    Create Guest Account
+                </button>
+
+                <div id="message" role="alert"></div>
+
+            </form>
+
+        </section>
+
+        <footer class="card-footer">
+            &copy; 2026 The Resign. Secure registration by HotelEase.
+        </footer>
+
+    </main>
+
+    <script>
+        const form = document.getElementById("registerForm");
+        const message = document.getElementById("message");
+        const submitButton = document.getElementById("submitButton");
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            message.style.display = "none";
+            message.className = "";
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Creating Account...";
+
+            const formData = {
+                full_name: document
+                    .getElementById("full_name")
+                    .value
+                    .trim(),
+
+                email: document
+                    .getElementById("email")
+                    .value
+                    .trim(),
+
+                phone: document
+                    .getElementById("phone")
+                    .value
+                    .trim(),
+
+                password: document
+                    .getElementById("password")
+                    .value
+            };
+
+            try {
+                const response = await fetch(`http://${window.location.hostname}:8000/api/auth/register`, {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                message.style.display = "block";
+
+                if (response.ok) {
+                    message.className = "success";
+
+                    message.textContent =
+                        data.message ||
+                        "Guest account created successfully.";
+
+                    form.reset();
+                } else {
+                    message.className = "error";
+
+                    message.textContent =
+                        data.message ||
+                        data.error ||
+                        "Unable to create the account.";
+                }
+            } catch (error) {
+                message.style.display = "block";
+                message.className = "error";
+                message.textContent =
+                    "Unable to connect to HotelEase. Please try again.";
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = "Create Guest Account";
+            }
+        });
+    </script>
+
+</body>
+</html>

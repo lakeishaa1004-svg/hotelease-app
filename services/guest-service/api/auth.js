@@ -1,16 +1,17 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 const pool = require("../db");
 
 const router = express.Router();
 
+const JWT_SECRET = process.env.JWT_SECRET;
+
 /*
-    POST /api/auth/register
+POST /api/auth/register
 */
 router.post("/register", async (req, res) => {
-
     try {
-
         const {
             email,
             password,
@@ -39,8 +40,8 @@ router.post("/register", async (req, res) => {
 
         await pool.query(
             `INSERT INTO guests
-            (email,password_hash,full_name,phone)
-            VALUES (?,?,?,?)`,
+            (email, password_hash, full_name, phone)
+            VALUES (?, ?, ?, ?)`,
             [
                 email,
                 hashedPassword,
@@ -54,40 +55,33 @@ router.post("/register", async (req, res) => {
         });
 
     } catch (err) {
-
         console.error(err);
 
         res.status(500).json({
             message: "Registration failed."
         });
-
     }
-
 });
 
 /*
-    POST /api/auth/login
+POST /api/auth/login
 */
 router.post("/login", async (req, res) => {
-
     try {
-
         const {
             email,
             password
         } = req.body;
 
         const [rows] = await pool.query(
-            "SELECT * FROM guests WHERE email=?",
+            "SELECT * FROM guests WHERE email = ?",
             [email]
         );
 
         if (rows.length === 0) {
-
             return res.status(401).json({
                 message: "Invalid email or password."
             });
-
         }
 
         const guest = rows[0];
@@ -98,15 +92,25 @@ router.post("/login", async (req, res) => {
         );
 
         if (!validPassword) {
-
             return res.status(401).json({
                 message: "Invalid email or password."
             });
-
         }
+
+        const token = jwt.sign(
+            {
+                id: guest.id,
+                email: guest.email
+            },
+            JWT_SECRET,
+            {
+                expiresIn: "1h"
+            }
+        );
 
         res.json({
             message: "Login successful.",
+            token: token,
             guest: {
                 id: guest.id,
                 full_name: guest.full_name,
@@ -115,15 +119,12 @@ router.post("/login", async (req, res) => {
         });
 
     } catch (err) {
-
         console.error(err);
 
         res.status(500).json({
             message: "Login failed."
         });
-
     }
-
 });
 
 module.exports = router;

@@ -6,7 +6,7 @@ const { createProxyMiddleware } = require("http-proxy-middleware");
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+//app.use(express.json());
 
 // Service URLs
 const SERVICES = {

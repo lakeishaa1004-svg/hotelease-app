@@ -1,4 +1,5 @@
 services:
+
   frontend:
     build:
       context: ./frontend
@@ -8,6 +9,7 @@ services:
     depends_on:
       - guest-service
     restart: unless-stopped
+
 
   guest-service:
     build:
@@ -20,12 +22,15 @@ services:
       DB_USER: hotelease_user
       DB_PASSWORD: hotelease_password
       DB_NAME: hotelease_db
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "3001:3001"
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
+
+
   room-service:
     build:
       context: ./services/room-service
@@ -43,6 +48,8 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+
+
   booking-service:
     build:
       context: ./services/booking-service
@@ -64,27 +71,26 @@ services:
       mongo:
         condition: service_started
     restart: unless-stopped
-  
-  api-gateway:
-    build: ./services/api-gateway
-    container_name: hotelease-api-gateway
 
+
+  api-gateway:
+    build:
+      context: ./services/api-gateway
+    container_name: hotelease-api-gateway
     ports:
       - "8000:8000"
-
     environment:
-      - GUEST_SERVICE_URL=http://guest-service:3001
-      - ROOM_SERVICE_URL=http://room-service:3002
-      - BOOKING_SERVICE_URL=http://booking-service:3003
-      - JWT_SECRET=your_jwt_secret
-      - PORT=8000
-
+      GUEST_SERVICE_URL: http://guest-service:3001
+      ROOM_SERVICE_URL: http://room-service:3002
+      BOOKING_SERVICE_URL: http://booking-service:3003
+      JWT_SECRET: ${JWT_SECRET}
+      PORT: 8000
     depends_on:
       - guest-service
       - room-service
       - booking-service
-
     restart: unless-stopped
+
 
   db:
     image: mysql:8.0
@@ -111,6 +117,7 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+
   redis:
     image: redis:7-alpine
     container_name: hotelease-redis
@@ -120,6 +127,7 @@ services:
       - hotelease-redis-data:/data
     restart: unless-stopped
 
+
   mongo:
     image: mongo:7
     container_name: hotelease-mongo
@@ -128,6 +136,7 @@ services:
     volumes:
       - hotelease-mongo-data:/data/db
     restart: unless-stopped
+
 
 volumes:
   hotelease-mysql-data:
