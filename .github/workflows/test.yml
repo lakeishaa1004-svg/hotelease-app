@@ -1,4 +1,4 @@
-name: Run Automated Tests
+name: Run Automated Tests and Deploy
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - main
 
 jobs:
+
   test-room-service:
     name: Room Service Tests
     runs-on: ubuntu-latest
@@ -35,3 +36,46 @@ jobs:
         env:
           NODE_ENV: test
         run: npm test
+
+
+  deploy:
+    name: Deploy HotelEase to VM
+    runs-on: ubuntu-latest
+
+    needs: test-room-service
+
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy HotelEase to VM
+        uses: appleboy/ssh-action@v1.0.0
+
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          port: 22
+
+          script: |
+                       cd ~/hotelease-app
+
+            echo "=== Pulling latest HotelEase code ==="
+            git pull origin main
+
+            echo "=== Building updated HotelEase services ==="
+            docker compose build guest-service room-service booking-service api-gateway
+
+            echo "=== Deploying HotelEase services ==="
+            docker compose up -d --no-deps guest-service
+            docker compose up -d --no-deps room-service
+            docker compose up -d --no-deps booking-service
+            docker compose up -d --no-deps api-gateway
+
+            echo "=== Waiting for services ==="
+            sleep 10
+
+            echo "=== HotelEase health check ==="
+            curl -f http://localhost:8000/health || exit 1
+
+            echo "=== Deployment complete ==="
+            docker compose ps
