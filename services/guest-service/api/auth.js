@@ -2,7 +2,13 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const pool = require("../db");
+
 const logger = require("../config/logger");
+
+const {
+    trackRegistration,
+    trackLogin
+} = require("../config/metrics");
 
 const router = express.Router();
 
@@ -51,11 +57,14 @@ router.post("/register", async (req, res) => {
             ]
         );
 
-        // Business event: successful registration
+        // Lab 9.1 - business event log
         logger.info("New guest registered", {
             userId: result.insertId,
             email: email
         });
+
+        // Lab 9.2 - business metric
+        trackRegistration();
 
         res.status(201).json({
             message: "Guest registered successfully."
@@ -97,6 +106,9 @@ router.post("/login", async (req, res) => {
                 ip: req.ip
             });
 
+            // Lab 9.2 metric
+            trackLogin(false);
+
             return res.status(401).json({
                 message: "Invalid email or password."
             });
@@ -116,6 +128,9 @@ router.post("/login", async (req, res) => {
                 ip: req.ip
             });
 
+            // Lab 9.2 metric
+            trackLogin(false);
+
             return res.status(401).json({
                 message: "Invalid email or password."
             });
@@ -133,12 +148,15 @@ router.post("/login", async (req, res) => {
             }
         );
 
-        // Business event: successful login
+        // Lab 9.1 - successful login log
         logger.info("Guest login successful", {
             userId: guest.id,
             email: guest.email,
             role: guest.role
         });
+
+        // Lab 9.2 - successful login metric
+        trackLogin(true);
 
         res.json({
             message: "Login successful.",

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HotelEase Metrics Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #07090f;
+      color: #e8edf5;
+      margin: 0;
+      padding: 24px;
+    }
+
+    h1 {
+      color: #00e5a0;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: #1a2235;
+      border: 1px solid #2a3d5a;
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .card-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #00c8ff;
+    }
+
+    .card-label {
+      font-size: 13px;
+      color: #9ba8ba;
+      margin-top: 6px;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .chart-box {
+      background: #1a2235;
+      border: 1px solid #2a3d5a;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    button {
+      background: #00c8ff;
+      color: #000;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    #lastUpdated {
+      color: #9ba8ba;
+      margin-left: 10px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>📊 HotelEase — Live Metrics</h1>
+
+  <button onclick="loadMetrics()">Refresh</button>
+  <span id="lastUpdated"></span>
+
+  <div class="cards">
+    <div class="card">
+      <div class="card-value" id="totalRequests">0</div>
+      <div class="card-label">Total Requests</div>
+    </div>
+
+    <div class="card">
+      <div class="card-value" id="successRate">0%</div>
+      <div class="card-label">Success Rate</div>
+    </div>
+
+    <div class="card">
+      <div class="card-value" id="activeRequests">0</div>
+      <div class="card-label">Active Requests</div>
+    </div>
+
+    <div class="card">
+      <div class="card-value" id="loginSuccess">0</div>
+      <div class="card-label">Successful Logins</div>
+    </div>
+
+    <div class="card">
+      <div class="card-value" id="loginFailure">0</div>
+      <div class="card-label">Failed Logins</div>
+    </div>
+
+    <div class="card">
+      <div class="card-value" id="registrations">0</div>
+      <div class="card-label">Registrations</div>
+    </div>
+  </div>
+
+  <div class="charts">
+    <div class="chart-box">
+      <h3>HTTP Status Breakdown</h3>
+      <canvas id="statusChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <h3>Response Time Distribution</h3>
+      <canvas id="durationChart"></canvas>
+    </div>
+  </div>
+
+<script>
+let statusChart;
+let durationChart;
+
+async function loadMetrics() {
+  try {
+    const response = await fetch("/metrics/json");
+    const data = await response.json();
+
+    document.getElementById("lastUpdated").textContent =
+      "Updated: " + new Date().toLocaleTimeString();
+
+    let totalRequests = 0;
+    let successfulRequests = 0;
+    let loginSuccess = 0;
+    let loginFailure = 0;
+    let registrations = 0;
+
+    const statusMap = {};
+    const durationBuckets = {};
+
+    data.forEach(metric => {
+
+      if (metric.name === "http_requests_total") {
+        metric.values.forEach(v => {
+          totalRequests += v.value;
+
+          const status = Number(v.labels.status_code);
+
+          if (status < 400) {
+            successfulRequests += v.value;
+          }
+
+          statusMap[status] =
+            (statusMap[status] || 0) + v.value;
+        });
+      }
+
+      if (metric.name === "http_requests_active") {
+        document.getElementById("activeRequests").textContent =
+          metric.values[0]?.value ?? 0;
+      }
+
+      if (metric.name === "user_logins_total") {
+        metric.values.forEach(v => {
+          if (v.labels.status === "success") {
+            loginSuccess += v.value;
+          }
+
+          if (v.labels.status === "failure") {
+            loginFailure += v.value;
+          }
+        });
+      }
+
+      if (metric.name === "user_registrations_total") {
+        registrations =
+          metric.values[0]?.value ?? 0;
+      }
+
+      if (metric.name === "http_request_duration_seconds") {
+        metric.values.forEach(v => {
+          if (v.labels.le && v.labels.le !== "+Inf") {
+            durationBuckets[v.labels.le] =
+              (durationBuckets[v.labels.le] || 0) + v.value;
+          }
+        });
+      }
+    });
+
+    document.getElementById("totalRequests").textContent =
+      totalRequests;
+
+    document.getElementById("successRate").textContent =
+      totalRequests > 0
+        ? Math.round(
+            successfulRequests / totalRequests * 100
+          ) + "%"
+        : "0%";
+
+    document.getElementById("loginSuccess").textContent =
+      loginSuccess;
+
+    document.getElementById("loginFailure").textContent =
+      loginFailure;
+
+    document.getElementById("registrations").textContent =
+      registrations;
+
+    const statusLabels =
+      Object.keys(statusMap).sort();
+
+    const statusValues =
+      statusLabels.map(label => statusMap[label]);
+
+    if (statusChart) {
+      statusChart.destroy();
+    }
+
+    statusChart = new Chart(
+      document.getElementById("statusChart"),
+      {
+        type: "bar",
+        data: {
+          labels: statusLabels,
+          datasets: [{
+            label: "Requests",
+            data: statusValues
+          }]
+        }
+      }
+    );
+
+    const durationLabels =
+      Object.keys(durationBuckets)
+        .sort((a, b) => parseFloat(a) - parseFloat(b));
+
+    const durationValues =
+      durationLabels.map(label =>
+        durationBuckets[label]
+      );
+
+    if (durationChart) {
+      durationChart.destroy();
+    }
+
+    durationChart = new Chart(
+      document.getElementById("durationChart"),
+      {
+        type: "bar",
+        data: {
+          labels: durationLabels.map(
+            value => "≤ " + value + "s"
+          ),
+          datasets: [{
+            label: "Requests",
+            data: durationValues
+          }]
+        }
+      }
+    );
+
+  } catch (error) {
+    console.error("Unable to load metrics", error);
+  }
+}
+
+loadMetrics();
+
+setInterval(loadMetrics, 15000);
+</script>
+
+</body>
+</html>
