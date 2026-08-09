@@ -30,7 +30,7 @@ function validateRating(rating) {
         };
     }
 
-    if (rating < 1 || rating > 10) {
+    if (rating < 1 || rating > 5) {
         return {
             valid: false,
             error: "Rating must be between 1 and 5"
