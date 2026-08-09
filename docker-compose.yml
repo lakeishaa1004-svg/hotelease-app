@@ -7,8 +7,10 @@ services:
     ports:
       - "8080:80"
     depends_on:
-      - guest-service
+      - api-gateway
     restart: unless-stopped
+    networks:
+      - hotelease-network
 
 
   guest-service:
@@ -19,16 +21,27 @@ services:
       PORT: 3001
       DB_HOST: db
       DB_PORT: 3306
-      DB_USER: hotelease_user
-      DB_PASSWORD: hotelease_password
-      DB_NAME: hotelease_db
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
       JWT_SECRET: ${JWT_SECRET}
+      NODE_ENV: ${NODE_ENV:-development}
     ports:
       - "3001:3001"
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - hotelease-network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
 
   room-service:
@@ -39,15 +52,26 @@ services:
       PORT: 3002
       DB_HOST: db
       DB_PORT: 3306
-      DB_USER: hotelease_user
-      DB_PASSWORD: hotelease_password
-      DB_NAME: hotelease_db
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
+      NODE_ENV: ${NODE_ENV:-development}
     ports:
       - "3002:3002"
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - hotelease-network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
 
   booking-service:
@@ -58,48 +82,70 @@ services:
       PORT: 3003
       DB_HOST: db
       DB_PORT: 3306
-      DB_USER: hotelease_user
-      DB_PASSWORD: hotelease_password
-      DB_NAME: hotelease_db
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
+      NODE_ENV: ${NODE_ENV:-development}
     ports:
       - "3003:3003"
     depends_on:
       db:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
       mongo:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
+    networks:
+      - hotelease-network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
 
   api-gateway:
     build:
       context: ./services/api-gateway
     container_name: hotelease-api-gateway
-    ports:
-      - "8000:8000"
     environment:
+      PORT: 8000
       GUEST_SERVICE_URL: http://guest-service:3001
       ROOM_SERVICE_URL: http://room-service:3002
       BOOKING_SERVICE_URL: http://booking-service:3003
       JWT_SECRET: ${JWT_SECRET}
-      PORT: 8000
+      NODE_ENV: ${NODE_ENV:-development}
+    ports:
+      - "8000:8000"
     depends_on:
       - guest-service
       - room-service
       - booking-service
     restart: unless-stopped
+    networks:
+      - hotelease-network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+        reservations:
+          cpus: "0.10"
+          memory: 64M
 
 
   db:
     image: mysql:8.0
     container_name: hotelease-db
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword
-      MYSQL_DATABASE: hotelease_db
-      MYSQL_USER: hotelease_user
-      MYSQL_PASSWORD: hotelease_password
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
@@ -109,13 +155,15 @@ services:
       test:
         [
           "CMD-SHELL",
-          "mysqladmin ping -h localhost -u root -prootpassword"
+          "mysqladmin ping -h localhost -u root -p${MYSQL_ROOT_PASSWORD}"
         ]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 20s
     restart: unless-stopped
+    networks:
+      - hotelease-network
 
 
   redis:
@@ -125,7 +173,14 @@ services:
       - "6379:6379"
     volumes:
       - hotelease-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped
+    networks:
+      - hotelease-network
 
 
   mongo:
@@ -135,10 +190,36 @@ services:
       - "27018:27017"
     volumes:
       - hotelease-mongo-data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--eval",
+          "db.adminCommand('ping').ok"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     restart: unless-stopped
+    networks:
+      - hotelease-network
+
+
+networks:
+  hotelease-network:
+    driver: bridge
+    name: hotelease-network
 
 
 volumes:
   hotelease-mysql-data:
+    name: hotelease-mysql-data
+
   hotelease-redis-data:
+    name: hotelease-redis-data
+
   hotelease-mongo-data:
+    name: hotelease-mongo-data
