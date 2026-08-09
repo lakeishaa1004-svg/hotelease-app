@@ -33,3 +33,4 @@ docker-compose.override.yml
 # Generated database data
 database/data/*
 !database/data/.gitkeep.git-corrupt-backup/
+services/room-service/coverage/
