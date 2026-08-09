@@ -6,41 +6,45 @@ CREATE TABLE IF NOT EXISTS rooms (
     capacity INT NOT NULL,
     availability BOOLEAN DEFAULT TRUE,
     description TEXT,
-    image VARCHAR(255)
+    image VARCHAR(255),
+    rating DECIMAL(2,1) DEFAULT 0.0
 );
 
 INSERT INTO rooms
-(room_name, room_type, price_per_night, capacity, availability, description, image)
+(room_name, room_type, price_per_night, capacity, availability, description, image, rating)
 VALUES
 (
-'Standard Room',
-'Standard',
-180.00,
-2,
-TRUE,
-'Comfortable room with queen bed and city view.',
-'standard-room.jpg'
+    'Standard Room',
+    'Standard',
+    180.00,
+    2,
+    TRUE,
+    'Comfortable room with queen bed and city view.',
+    'standard-room.jpg',
+    4.2
 ),
 (
-'Deluxe Room',
-'Deluxe',
-280.00,
-2,
-TRUE,
-'Spacious deluxe room with balcony.',
-'deluxe-room.jpg'
+    'Deluxe Room',
+    'Deluxe',
+    280.00,
+    2,
+    TRUE,
+    'Spacious deluxe room with balcony.',
+    'deluxe-room.jpg',
+    4.5
 ),
 (
-'Executive Suite',
-'Suite',
-450.00,
-4,
-TRUE,
-'Luxury suite with separate living area.',
-'executive-suite.jpg'
+    'Executive Suite',
+    'Suite',
+    450.00,
+    4,
+    TRUE,
+    'Luxury suite with separate living area.',
+    'executive-suite.jpg',
+    4.8
 );
 
--- GUESTS TABLE 
+-- GUESTS TABLE
 
 CREATE TABLE IF NOT EXISTS guests (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -56,7 +60,7 @@ CREATE TABLE IF NOT EXISTS guests (
     INDEX idx_guest_email (email)
 );
 
--- ── BOOKINGS TABLE 
+-- BOOKINGS TABLE
 
 CREATE TABLE IF NOT EXISTS bookings (
     id INT AUTO_INCREMENT PRIMARY KEY,

@@ -41,7 +41,8 @@ app.get("/api/rooms", async (req, res) => {
                 capacity,
                 availability,
                 description,
-                image
+                image,
+                rating
             FROM rooms
             ORDER BY price_per_night ASC
         `);
