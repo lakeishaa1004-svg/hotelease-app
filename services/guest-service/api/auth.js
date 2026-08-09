@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const pool = require("../db");
+const logger = require("../config/logger");
 
 const router = express.Router();
 
@@ -38,7 +39,7 @@ router.post("/register", async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        await pool.query(
+        const [result] = await pool.query(
             `INSERT INTO guests
             (email, password_hash, full_name, phone)
             VALUES (?, ?, ?, ?)`,
@@ -50,18 +51,29 @@ router.post("/register", async (req, res) => {
             ]
         );
 
+        // Business event: successful registration
+        logger.info("New guest registered", {
+            userId: result.insertId,
+            email: email
+        });
+
         res.status(201).json({
             message: "Guest registered successfully."
         });
 
     } catch (err) {
-        console.error(err);
+        logger.error("Guest registration failed", {
+            error: err.message,
+            code: err.code,
+            endpoint: req.path
+        });
 
         res.status(500).json({
             message: "Registration failed."
         });
     }
 });
+
 
 /*
 POST /api/auth/login
@@ -78,7 +90,13 @@ router.post("/login", async (req, res) => {
             [email]
         );
 
+        // Failed login - email does not exist
         if (rows.length === 0) {
+            logger.warn("Login failed - invalid password", {
+                email: email,
+                ip: req.ip
+            });
+
             return res.status(401).json({
                 message: "Invalid email or password."
             });
@@ -91,7 +109,13 @@ router.post("/login", async (req, res) => {
             guest.password_hash
         );
 
+        // Failed login - incorrect password
         if (!validPassword) {
+            logger.warn("Login failed - invalid password", {
+                email: email,
+                ip: req.ip
+            });
+
             return res.status(401).json({
                 message: "Invalid email or password."
             });
@@ -100,7 +124,8 @@ router.post("/login", async (req, res) => {
         const token = jwt.sign(
             {
                 id: guest.id,
-                email: guest.email
+                email: guest.email,
+                role: guest.role
             },
             JWT_SECRET,
             {
@@ -108,18 +133,30 @@ router.post("/login", async (req, res) => {
             }
         );
 
+        // Business event: successful login
+        logger.info("Guest login successful", {
+            userId: guest.id,
+            email: guest.email,
+            role: guest.role
+        });
+
         res.json({
             message: "Login successful.",
             token: token,
             guest: {
                 id: guest.id,
                 full_name: guest.full_name,
-                email: guest.email
+                email: guest.email,
+                role: guest.role
             }
         });
 
     } catch (err) {
-        console.error(err);
+        logger.error("Guest login failed", {
+            error: err.message,
+            code: err.code,
+            endpoint: req.path
+        });
 
         res.status(500).json({
             message: "Login failed."
