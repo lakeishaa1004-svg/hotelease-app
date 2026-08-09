@@ -34,3 +34,4 @@ docker-compose.override.yml
 database/data/*
 !database/data/.gitkeep.git-corrupt-backup/
 services/room-service/coverage/
+actions-runner/

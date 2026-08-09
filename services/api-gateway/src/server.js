@@ -6,7 +6,6 @@ const { createProxyMiddleware } = require("http-proxy-middleware");
 const app = express();
 
 app.use(cors());
-//app.use(express.json());
 
 // Service URLs
 const SERVICES = {
@@ -34,7 +33,10 @@ app.get("/health", (req, res) => {
   });
 });
 
-// JWT authentication
+// ============================
+// JWT AUTHENTICATION
+// ============================
+
 const JWT_SECRET =
   process.env.JWT_SECRET || "your_jwt_secret";
 
@@ -58,6 +60,10 @@ function requireAuth(req, res, next) {
     req.headers["x-user-id"] = decoded.id;
     req.headers["x-user-email"] = decoded.email;
 
+    if (decoded.role) {
+      req.headers["x-user-role"] = decoded.role;
+    }
+
     next();
   } catch (err) {
     return res.status(401).json({
@@ -66,7 +72,32 @@ function requireAuth(req, res, next) {
   }
 }
 
-// Proxy helper
+// ============================
+// ROLE-BASED ACCESS CONTROL
+// ============================
+
+function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        error: "Not authenticated"
+      });
+    }
+
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).json({
+        error: `Access denied. This route requires role: ${roles.join(" or ")}.`
+      });
+    }
+
+    next();
+  };
+}
+
+// ============================
+// PROXY HELPER
+// ============================
+
 function proxy(target, routePrefix) {
   return createProxyMiddleware({
     target,
@@ -93,7 +124,7 @@ function proxy(target, routePrefix) {
 }
 
 // ============================
-// Gateway Routes
+// GATEWAY ROUTES
 // ============================
 
 // Guest Service — public authentication routes
@@ -115,7 +146,46 @@ app.use(
   proxy(SERVICES.booking, "/api/bookings")
 );
 
-// 404 handler
+// ============================
+// ADMIN-ONLY ROUTES
+// ============================
+
+// Simple RBAC test route
+app.get(
+  "/api/admin/test",
+  requireAuth,
+  requireRole("admin"),
+  (req, res) => {
+    res.json({
+      message: "Admin access granted",
+      user: {
+        id: req.user.id,
+        email: req.user.email,
+        role: req.user.role
+      }
+    });
+  }
+);
+
+// Admin stats-style route
+app.get(
+  "/api/admin/stats",
+  requireAuth,
+  requireRole("admin"),
+  (req, res) => {
+    res.json({
+      hotel: "The Resign",
+      message: "Admin statistics access granted",
+      requested_by: req.user.email,
+      role: req.user.role
+    });
+  }
+);
+
+// ============================
+// 404 HANDLER
+// ============================
+
 app.use((req, res) => {
   res.status(404).json({
     error: "Route not found in gateway",
@@ -123,7 +193,9 @@ app.use((req, res) => {
     availableRoutes: [
       "/api/auth",
       "/api/rooms",
-      "/api/bookings"
+      "/api/bookings",
+      "/api/admin/test",
+      "/api/admin/stats"
     ]
   });
 });
@@ -132,7 +204,9 @@ const PORT = process.env.PORT || 8000;
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`[api-gateway] Listening on port ${PORT}`);
-  console.log(`/api/auth     -> ${SERVICES.guest}`);
-  console.log(`/api/rooms    -> ${SERVICES.room}`);
-  console.log(`/api/bookings -> ${SERVICES.booking}`);
+  console.log(`/api/auth       -> ${SERVICES.guest}`);
+  console.log(`/api/rooms      -> ${SERVICES.room}`);
+  console.log(`/api/bookings   -> ${SERVICES.booking}`);
+  console.log(`/api/admin/test -> admin only`);
+  console.log(`/api/admin/stats -> admin only`);
 });
